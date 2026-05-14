@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRAM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050508;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ===== CRUCIFIX RAIN ===== */
+        #rainCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== GLOCK CANVAS ===== */
+        #gunCanvas {
+            position: fixed;
+            bottom: 20px;
+            right: 15px;
+            width: 300px;
+            height: 260px;
+            z-index: 10;
+            cursor: crosshair;
+            pointer-events: auto;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 580px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-label {
+            font-size: 10px;
+            letter-spacing: 10px;
+            color: #00ffff;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            font-weight: 300;
+            text-shadow: 0 0 10px #00ffff, 0 0 25px #00ffff88;
+        }
+
+        .profile-pic {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 2px solid #00ffff;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff44;
+        }
+
+        .title {
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 25px #00ffff, 0 0 50px #00ffff66;
+        }
+
+        .emoji {
+            margin-bottom: 16px;
+        }
+
+        .emoji img {
+            width: 28px;
+            height: auto;
+            display: inline;
+        }
+
+        .tagline {
+            font-size: 12px;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            color: #00ccff;
+            margin-bottom: 20px;
+            font-weight: 400;
+            text-shadow: 0 0 8px #00ffff, 0 0 15px #00ffff44;
+        }
+
+        .username {
+            font-size: 13px;
+            color: #00ddff;
+            margin-bottom: 40px;
+            letter-spacing: 4px;
+            font-weight: 300;
+            text-shadow: 0 0 8px #00ffff;
+        }
+
+        .sub-section-title {
+            font-size: 10px;
+            letter-spacing: 10px;
+            color: #00ffff;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            font-weight: 300;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .sub-image {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid #00ffff;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff44;
+        }
+
+        .sub-name {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: 4px;
+            color: #ffffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+        }
+
+        .sub-label {
+            font-size: 10px;
+            color: #00ffff;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-shadow: 0 0 8px #00ffff;
+        }
+
+        /* ===== SPOTIFY EMBED ===== */
+        .spotify-embed {
+            margin: 10px auto 20px;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.2), 0 0 50px rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+        }
+
+        .spotify-embed iframe {
+            display: block;
+            width: 100%;
+            height: 80px;
+            border: none;
+        }
+
+        .bottom-number {
+            font-size: 48px;
+            font-weight: 300;
+            color: #00ffff;
+            margin-top: 20px;
+            letter-spacing: 12px;
+            user-select: none;
+            text-shadow: 0 0 15px #00ffff, 0 0 35px #00ffff, 0 0 60px #00ffff66;
+        }
+
+        /* Neon flicker animation */
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            92% { opacity: 1; }
+            93% { opacity: 0.6; }
+            95% { opacity: 1; }
+            96% { opacity: 0.4; }
+            98% { opacity: 1; }
+        }
+
+        .neon-flicker {
+            animation: flicker 4s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="rainCanvas"></canvas>
+<canvas id="gunCanvas"></canvas>
+
+<div class="container">
+
+    <div class="top-label neon-flicker">[ 1 OF 1 ]</div>
+
+    <!-- ===== YOUR PROFILE PICTURE ===== -->
+    <img class="profile-pic" src="https://lh3.googleusercontent.com/pw/AP1GczMe9UDE6ZXMXMYYG6LuCJyns3yI7_qIss_lw7k0NF-czz_K3fol_OA1sQn8XALRyo3J2jPNtfjZFfaAoaDkhYQnOtslKTnvm_T7ZVeoICYUkLt52izm" alt="Profile">
+
+    <!-- ===== YOUR TITLE ===== -->
+    <div class="title">KRAM</div>
+
+    <div class="emoji">
+        <img src="https://cdn3.emoji.gg/emojis/3342-emoshit.gif" alt="emoji">
+    </div>
+
+    <!-- ===== YOUR TAGLINE ===== -->
+    <div class="tagline">DARKNESS</div>
+
+    <!-- ===== YOUR USERNAME ===== -->
+    <div class="username">exe.k4am</div>
+
+    <!-- ===== SECTION TITLE ===== -->
+    <div class="sub-section-title">444</div>
+
+    <!-- ===== SECOND NAME ===== -->
+    <div class="sub-name">ANAK NG DIYOS</div>
+
+    <!-- ===== SECOND LABEL ===== -->
+    <div class="sub-label neon-flicker">444</div>
+
+    <!-- ===== SPOTIFY EMBED: In This Darkness - Clara La San ===== -->
+    <div class="spotify-embed">
+      <iframe src="https://open.spotify.com/embed/track/0bmVH05tjN9jVh3kB1TfpR?utm_source=generator&theme=0&autoplay=1" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="eager"></iframe>
+    </div>
+
+    <!-- ===== BOTTOM NUMBER ===== -->
+    <div class="bottom-number neon-flicker">444</div>
+
+</div>
+
+<script>
+    // ============ CRUCIFIX RAIN — DARK NEON VERSION ============
+    const rainCanvas = document.getElementById('rainCanvas');
+    const rctx = rainCanvas.getContext('2d');
+
+    let rainW = rainCanvas.width = window.innerWidth;
+    let rainH = rainCanvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+        rainW = rainCanvas.width = window.innerWidth;
+        rainH = rainCanvas.height = window.innerHeight;
+    });
+
+    function drawCrucifix(ctx, x, y, size, color, glowColor, neonColor) {
+        const vertical = size;
+        const horizontal = size * 0.58;
+        const thickness = size * 0.13;
+        const topArm = size * 0.28;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Outer neon glow
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = 30;
+        ctx.fillStyle = color;
+
+        // Vertical bar
+        ctx.fillRect(-thickness / 2, -topArm, thickness, vertical);
+        // Horizontal bar
+        ctx.fillRect(-horizontal / 2, -thickness / 2, horizontal, thickness);
+
+        // Inner bright core
+        ctx.shadowBlur = 50;
+        ctx.shadowColor = neonColor || '#ffffff';
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fillRect(-thickness / 4, -topArm + thickness/4, thickness/2, vertical - thickness/2);
+        ctx.fillRect(-horizontal / 2 + thickness/4, -thickness / 4, horizontal - thickness/2, thickness/2);
+
+        // Cross highlight dots
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = glowColor;
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.fillRect(-thickness / 8, -topArm + thickness/2, thickness/4, thickness/4);
+        ctx.fillRect(-horizontal / 4, -thickness / 4, thickness/4, thickness/4);
+
+        ctx.restore();
+    }
+
+    class Crucifix {
+        constructor() {
+            this.reset();
+        }
+
+        reset() {
+            this.x = Math.random() * rainW;
+            this.y = -100 - Math.random() * 200;
+            this.size = 18 + Math.random() * 28;
+            this.speed = 1.2 + Math.random() * 2.8;
+            this.opacity = 0.25 + Math.random() * 0.5;
+            this.swing = 0.2 + Math.random() * 0.6;
+            this.swingSpeed = 0.006 + Math.random() * 0.012;
+            this.offset = Math.random() * 1000;
+            // Neon color variants — cyan/blue/purple/pink
+            const variants = [
+                { color: '#00ffff', glow: 'rgba(0,255,255,0.6)', neon: '#00ffff' },
+                { color: '#00ccff', glow: 'rgba(0,204,255,0.5)', neon: '#66eeff' },
+                { color: '#aa88ff', glow: 'rgba(170,136,255,0.4)', neon: '#ccbbff' },
+                { color: '#ff66cc', glow: 'rgba(255,102,204,0.3)', neon: '#ff99dd' },
+            ];
+            const v = variants[Math.floor(Math.random() * variants.length)];
+            this.neonColor = v.color;
+            this.glowR = v.glow;
+            this.neonHighlight = v.neon;
+        }
+
+        update() {
+            this.y += this.speed;
+            this.x += Math.sin(this.offset + this.y * this.swingSpeed) * this.swing;
+            this.offset += 0.004;
+
+            const pulse = 0.6 + Math.sin(this.y * 0.04 + Date.now() * 0.0015) * 0.4;
+            this.currentOpacity = this.opacity * pulse;
+
+            if (this.y > rainH + 100) {
+                this.reset();
+                this.y = -100;
+            }
+        }
+
+        draw() {
+            const color = `rgba(255, 255, 255, ${this.currentOpacity * 0.9})`;
+            const glow = this.glowR.replace('0.', this.currentOpacity * 0.6 + '.');
+            drawCrucifix(rctx, this.x, this.y, this.size, color, glow, this.neonHighlight);
+
+            // Occasional sparkle
+            if (Math.random() > 0.97) {
+                rctx.save();
+                rctx.shadowBlur = 60;
+                rctx.shadowColor = this.neonColor;
+                rctx.fillStyle = 'rgba(255,255,255,0.15)';
+                const s = this.size * 0.12;
+                rctx.fillRect(this.x - s/2, this.y - s/2, s, s);
+                rctx.restore();
+            }
+        }
+    }
+
+    const crossCount = Math.min(70, Math.floor(rainW / 15));
+    const crosses = [];
+    for (let i = 0; i < crossCount; i++) {
+        const c = new Crucifix();
+        c.y = Math.random() * rainH;
+        crosses.push(c);
+    }
+
+    function animateRain() {
+        // Dark overlay trail effect
+        rctx.fillStyle = 'rgba(5, 5, 8, 0.08)';
+        rctx.fillRect(0, 0, rainW, rainH);
+
+        crosses.forEach(cross => {
+            cross.update();
+            cross.draw();
+        });
+        requestAnimationFrame(animateRain);
+    }
+    animateRain();
+
+    // ============ GLOCK 27 ============
+    const gc = document.getElementById('gunCanvas');
+    const gctx = gc.getContext('2d');
+    gc.width = 300;
+    gc.height = 260;
+
+    const gun = {
+        x: 150, y: 178,
+        recoilX: 0, recoilY: 0,
+        recoilRot: 0,
+        angle: 0,
+        targetAngle: 0,
+        ammo: 14,
+        maxAmmo: 14,
+        reloading: false,
+        reloadTimer: 0,
+        reloadDuration: 45,
+        slideBack: false,
+    };
+
+    let muzzleFlashes = [];
+    let shellCasings = [];
+    let smokeParticles = [];
+    let sparks = [];
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playGunshot() {
+        try {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const duration = 0.1;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                const t = i / audioCtx.sampleRate;
+                let sample = (Math.random() * 2 - 1) * Math.exp(-t * 40);
+                sample += Math.sin(t * 200) * Math.exp(-t * 30) * 0.3;
+                sample += Math.sin(t * 800) * Math.exp(-t * 60) * 0.2;
+                data[i] = sample * 0.7;
+            }
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 3000;
+            filter.Q.value = 1;
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.6;
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            source.start();
+
+            const buffer2 = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.08, audioCtx.sampleRate);
+            const data2 = buffer2.getChannelData(0);
+            for (let i = 0; i < buffer2.length; i++) {
+                const t = i / audioCtx.sampleRate;
+                data2[i] = Math.sin(t * 80) * Math.exp(-t * 20) * 0.5;
+            }
+            const source2 = audioCtx.createBufferSource();
+            source2.buffer = buffer2;
+            const gain2 = audioCtx.createGain();
+            gain2.gain.value = 0.4;
+            source2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+            source2.start();
+        } catch(e) {}
+    }
+
+    function playReloadSound() {
+        try {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const dur1 = 0.05;
+            const buf1 = audioCtx.createBuffer(1, audioCtx.sampleRate * dur1, audioCtx.sampleRate);
+            const d1 = buf1.getChannelData(0);
+            for (let i = 0; i < buf1.length; i++) {
+                const t = i / audioCtx.sampleRate;
+                d1[i] = (Math.random() * 2 - 1) * Math.exp(-t * 100) * 0.3;
+            }
+            const s1 = audioCtx.createBufferSource();
+            s1.buffer = buf1;
+            const g1 = audioCtx.createGain();
+            g1.gain.value = 0.3;
+            s1.connect(g1);
+            g1.connect(audioCtx.destination);
+            s1.start();
+            setTimeout(() => {
+                const dur2 = 0.06;
+                const buf2 = audioCtx.createBuffer(1, audioCtx.sampleRate * dur2, audioCtx.sampleRate);
+                const d2 = buf2.getChannelData(0);
+                for (let i = 0; i < buf2.length; i++) {
+                    const t = i / audioCtx.sampleRate;
+                    d2[i] = (Math.random() * 2 - 1) * Math.exp(-t * 80) * 0.5;
+                    d2[i] += Math.sin(t * 400) * Math.exp(-t * 40) * 0.2;
+                }
+                const s2 = audioCtx.createBufferSource();
+                s2.buffer = buf2;
+                const g2 = audioCtx.createGain();
+                g2.gain.value = 0.3;
+                s2.connect(g2);
+                g2.connect(audioCtx.destination);
+                s2.start();
+                setTimeout(() => {
+                    const dur3 = 0.08;
+                    const buf3 = audioCtx.createBuffer(1, audioCtx.sampleRate * dur3, audioCtx.sampleRate);
+                    const d3 = buf3.getChannelData(0);
+                    for (let i = 0; i < buf3.length; i++) {
+                        const t = i / audioCtx.sampleRate;
+                        d3[i] = Math.sin(t * 800) * Math.exp(-t * 50) * 0.2;
+                        d3[i] += (Math.random() * 2 - 1) * Math.exp(-t * 60) * 0.15;
+                    }
+                    const s3 = audioCtx.createBufferSource();
+                    s3.buffer = buf3;
+                    const g3 = audioCtx.createGain();
+                    g3.gain.value = 0.25;
+                    s3.connect(g3);
+                    g3.connect(audioCtx.destination);
+                    s3.start();
+                }, 150);
+            }, 200);
+        } catch(e) {}
+    }
+
+    function fire() {
+        if (gun.reloading) return;
+        if (gun.ammo <= 0) {
+            try {
+                initAudio();
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.03, audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < buf.length; i++) {
+                    d[i] = (Math.random() * 2 - 1) * Math.exp(-i/audioCtx.sampleRate * 200) * 0.1;
+                }
+                const s = audioCtx.createBufferSource();
+                s.buffer = buf;
+                const g = audioCtx.createGain();
+                g.gain.value = 0.15;
+                s.connect(g);
+                g.connect(audioCtx.destination);
+                s.start();
+            } catch(e) {}
+            return;
+        }
+        gun.ammo--;
+        gun.recoilY = -8;
+        gun.recoilX = (Math.random() - 0.5) * 3;
+        gun.recoilRot = (Math.random() - 0.5) * 0.08;
+        gun.targetAngle = -0.04;
+        gun.slideBack = true;
+
+        playGunshot();
+
+        muzzleFlashes.push({
+            x: gun.x + 90,
+            y: gun.y - 28,
+            radius: 25 + Math.random() * 15,
+            life: 6 + Math.random() * 4,
+            maxLife: 10,
+            intensity: 0.9 + Math.random() * 0.1,
+        });
+        shellCasings.push({
+            x: gun.x + 20,
+            y: gun.y - 45,
+            vx: -1 - Math.random() * 2,
+            vy: -3 - Math.random() * 4,
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.3,
+            life: 120 + Math.random() * 60,
+            gravity: 0.15,
+        });
+        for (let i = 0; i < 6; i++) {
+            smokeParticles.push({
+                x: gun.x + 90 + (Math.random() - 0.5) * 10,
+                y: gun.y - 28 + (Math.random() - 0.5) * 8,
+                vx: 1 + Math.random() * 3,
+                vy: -1 + (Math.random() - 0.5) * 2,
+                size: 4 + Math.random() * 8,
+                life: 30 + Math.random() * 20,
+                maxLife: 50,
+                opacity: 0.5 + Math.random() * 0.3,
+            });
+        }
+        for (let i = 0; i < 12; i++) {
+            const angle = -Math.PI * 0.2 + (Math.random() - 0.5) * Math.PI * 0.5;
+            const speed = 2 + Math.random() * 6;
+            sparks.push({
+                x: gun.x + 90,
+                y: gun.y - 28,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                size: 1 + Math.random() * 2.5,
+                life: 15 + Math.random() * 15,
+                maxLife: 30,
+                color: Math.random() > 0.5 ? '#00ffee' : '#00aaff',
+            });
+        }
+    }
+
+    function reload() {
+        if (gun.reloading) return;
+        if (gun.ammo === gun.maxAmmo) return;
+        gun.reloading = true;
+        gun.reloadTimer = gun.reloadDuration;
+        playReloadSound();
+    }
+
+    function updateGun() {
+        gun.recoilY *= 0.85;
+        gun.recoilX *= 0.9;
+        gun.recoilRot *= 0.85;
+        gun.targetAngle *= 0.9;
+        gun.angle += (gun.targetAngle - gun.angle) * 0.15;
+        if (Math.abs(gun.recoilY) < 0.1) gun.recoilY = 0;
+        if (Math.abs(gun.recoilX) < 0.05) gun.recoilX = 0;
+        if (Math.abs(gun.recoilRot) < 0.001) gun.recoilRot = 0;
+        if (Math.abs(gun.targetAngle) < 0.001) gun.targetAngle 
